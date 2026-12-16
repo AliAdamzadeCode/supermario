@@ -24,6 +24,8 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools;platforms;android-35;build-tools;35.0.0'
 
       - name: Install Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -33,17 +35,18 @@ jobs:
       - name: Create temporary release signing key
         shell: bash
         run: |
+          PASS="$(openssl rand -hex 24)"
           keytool -genkeypair -v \
             -keystore "$RUNNER_TEMP/mario-release.jks" \
-            -storepass "${{ secrets.GITHUB_TOKEN }}" \
+            -storepass "$PASS" \
             -alias mario \
-            -keypass "${{ secrets.GITHUB_TOKEN }}" \
+            -keypass "$PASS" \
             -keyalg RSA -keysize 2048 -validity 3650 \
             -dname "CN=Mario Coin Catcher, OU=Android, O=SuperMario, L=Unknown, ST=Unknown, C=US"
           echo "RELEASE_STORE_FILE=$RUNNER_TEMP/mario-release.jks" >> "$GITHUB_ENV"
-          echo "RELEASE_STORE_PASSWORD=${{ secrets.GITHUB_TOKEN }}" >> "$GITHUB_ENV"
+          echo "RELEASE_STORE_PASSWORD=$PASS" >> "$GITHUB_ENV"
           echo "RELEASE_KEY_ALIAS=mario" >> "$GITHUB_ENV"
-          echo "RELEASE_KEY_PASSWORD=${{ secrets.GITHUB_TOKEN }}" >> "$GITHUB_ENV"
+          echo "RELEASE_KEY_PASSWORD=$PASS" >> "$GITHUB_ENV"
 
       - name: Build release APK
         run: gradle --no-daemon assembleRelease
